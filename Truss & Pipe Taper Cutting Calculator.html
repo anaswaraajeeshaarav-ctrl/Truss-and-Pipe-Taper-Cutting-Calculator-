@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ട്രസ്സ് & പൈപ്പ് ടേപ്പർ കട്ടിംഗ് കാൽക്കുലേറ്റർ | Taper Cut Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Malayalam & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc;
+        }
+        .num-font {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 26px;
+            width: 26px;
+            border-radius: 50%;
+            background: #f97316;
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
+            border: 3px solid #ffffff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10 selection:bg-orange-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 sticky top-0 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-orange-500 p-2 rounded-xl text-white shadow-md shadow-orange-500/20">
+                    <!-- Saw / Angle Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-white leading-tight">ട്രസ്സ് ടേപ്പർ കട്ടിംഗ് കാൽക്കുലേറ്റർ</h1>
+                    <p class="text-xs text-slate-400 num-font">Truss & Pipe Mitre / Taper Cut Tool</p>
+                </div>
+            </div>
+            <button onclick="resetDefaults()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-lg font-medium transition active:scale-95">
+                റീസെറ്റ് (Reset)
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- Main Result Highlight Card -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/90 border-2 border-orange-500/80 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-orange-500/20 text-orange-400 text-xs font-bold px-2.5 py-1 rounded-md mb-1.5">
+                        മുറിക്കേണ്ട ടേപ്പർ അളവ് (Taper Cut Length)
+                    </span>
+                    <div class="flex items-baseline gap-3">
+                        <span id="resTaperMm" class="text-4xl sm:text-5xl font-extrabold text-white num-font tracking-tight">46.2</span>
+                        <span class="text-xl font-bold text-orange-400 num-font">mm</span>
+                        <span class="text-slate-500 text-xl">|</span>
+                        <span id="resTaperCm" class="text-2xl sm:text-3xl font-bold text-emerald-400 num-font">4.62 cm</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+                        ട്യൂബിന്റെ അറ്റത്തുനിന്ന് ഒരു വശത്തേക്ക് ഈ അളവ് മാർക്ക് ചെയ്ത് കോണോട് കോൺ മുറിക്കുക.
+                    </p>
+                </div>
+
+                <!-- Copy Button -->
+                <button onclick="copyResult()" id="copyBtn" class="self-start sm:self-center bg-slate-700 hover:bg-slate-600 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition active:scale-95 border border-slate-600 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span id="copyBtnText">അളവ് കോപ്പി ചെയ്യുക</span>
+                </button>
+            </div>
+
+            <!-- Secondary Metrics Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-700/80">
+                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+                    <div class="text-[11px] text-slate-400">ഒരു ട്യൂബിന്റെ ചെരിവ് (Bevel)</div>
+                    <div id="resBevelAngle" class="text-lg sm:text-xl font-bold text-sky-400 num-font mt-0.5">30.0°</div>
+                </div>
+                <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+                    <div class="text-[11px] text-slate-400">ഗുണന സംഖ്യ (tan θ)</div>
+                    <div id="resTanVal" class="text-lg sm:text-xl font-bold text-amber-400 num-font mt-0.5">0.577</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">
+                    <div class="text-[11px] text-slate-400">താഴത്തെ ബീം കട്ട് (Heel Cut)</div>
+                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                        <span id="resHeelMm" class="text-lg sm:text-xl font-bold text-purple-400 num-font">138.6 mm</span>
+                        <span id="resHeelAngle" class="text-xs text-slate-400 num-font">(60°)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic SVG Blueprint Diagram -->
+        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                    കട്ടിംഗ് ഡയഗ്രം (Visual Marking Guide)
+                </h2>
+                <span class="text-xs text-slate-400 num-font" id="diagramBadge">120° Joint | 80mm Tube</span>
+            </div>
+            
+            <div class="bg-slate-950 rounded-xl border border-slate-700/80 p-2 flex justify-center items-center overflow-hidden">
+                <svg id="taperSvg" viewBox="0 0 600 310" class="w-full h-auto max-h-[290px]" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Grid Background -->
+                    <defs>
+                        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="1"/>
+                        </pattern>
+                        <marker id="arrowOrange" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316" />
+                        </marker>
+                        <marker id="arrowSky" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                        </marker>
+                    </defs>
+                    <rect width="600" height="310" fill="url(#grid)" />
+
+                    <!-- Dynamic Group drawn by JS -->
+                    <g id="drawingLayer"></g>
+                </svg>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2 text-center">
+                * ഓറഞ്ച് നിറത്തിൽ കാണിച്ചിരിക്കുന്ന ഭാഗമാണ് (Taper) ട്യൂബിന്റെ അറ്റത്തുനിന്ന് അളന്ന് മുറിച്ചു മാറ്റേണ്ടത്.
+            </p>
+        </section>
+
+        <!-- Controls / Inputs Section -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            
+            <!-- Input 1: Tube Width / Pipe OD -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-lg space-y-3">
+                <div class="flex justify-between items-center">
+                    <label for="tubeWidthInput" class="text-sm font-bold text-white">
+                        1. ട്യൂബിന്റെ വീതി / പൈപ്പ് OD
+                    </label>
+                    <span class="text-xs text-slate-400 num-font">(Width in mm)</span>
+                </div>
+
+                <div class="relative flex items-center">
+                    <input type="number" id="tubeWidthInput" value="80" min="10" max="500" step="1"
+                        class="w-full bg-slate-900 border-2 border-slate-600 focus:border-orange-500 rounded-xl px-4 py-3 text-2xl font-bold text-white num-font outline-none transition">
+                    <span class="absolute right-4 text-slate-400 font-bold num-font">mm</span>
+                </div>
+
+                <div>
+                    <div class="text-xs text-slate-400 mb-2">സാധാരണ ട്യൂബ് സൈസുകൾ (Presets):</div>
+                    <div class="grid grid-cols-4 gap-2" id="widthPresets">
+                        <button type="button" data-val="40" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">40 mm</button>
+                        <button type="button" data-val="50" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">50 mm</button>
+                        <button type="button" data-val="60" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">60 mm</button>
+                        <button type="button" data-val="75" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">75 mm</button>
+                        <button type="button" data-val="80" class="preset-w bg-orange-500 text-white py-2 rounded-lg text-xs font-bold num-font transition">80 mm</button>
+                        <button type="button" data-val="100" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">100 mm</button>
+                        <button type="button" data-val="120" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">120 mm</button>
+                        <button type="button" data-val="140" class="preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">140 mm</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input 2: Desired Joint Angle -->
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-lg space-y-3">
+                <div class="flex justify-between items-center">
+                    <label for="jointAngleInput" class="text-sm font-bold text-white">
+                        2. ആവശ്യമായ ജോയിന്റ് കോൺ
+                    </label>
+                    <span class="text-xs text-slate-400 num-font">(Angle in Degrees)</span>
+                </div>
+
+                <div class="relative flex items-center">
+                    <input type="number" id="jointAngleInput" value="120" min="30" max="175" step="1"
+                        class="w-full bg-slate-900 border-2 border-slate-600 focus:border-orange-500 rounded-xl px-4 py-3 text-2xl font-bold text-white num-font outline-none transition">
+                    <span class="absolute right-4 text-slate-400 font-bold text-xl num-font">°</span>
+                </div>
+
+                <!-- Range Slider -->
+                <div class="pt-1 pb-1">
+                    <input type="range" id="angleSlider" min="30" max="175" value="120" class="w-full">
+                    <div class="flex justify-between text-[10px] text-slate-400 num-font mt-1">
+                        <span>30° (കൂർത്തത്)</span>
+                        <span>90°</span>
+                        <span>120°</span>
+                        <span>150°</span>
+                        <span>175° (പരന്നത്)</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs text-slate-400 mb-2">പ്രധാന ആംഗിളുകൾ (Presets):</div>
+                    <div class="grid grid-cols-3 gap-2" id="anglePresets">
+                        <button type="button" data-val="90" class="preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">90° (L-Joint)</button>
+                        <button type="button" data-val="110" class="preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">110°</button>
+                        <button type="button" data-val="120" class="preset-a bg-orange-500 text-white py-2 rounded-lg text-xs font-bold num-font transition">120° (Gable)</button>
+                        <button type="button" data-val="130" class="preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">130°</button>
+                        <button type="button" data-val="140" class="preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">140°</button>
+                        <button type="button" data-val="150" class="preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition">150°</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Step-by-Step Math Explanation -->
+        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                കണക്ക് എങ്ങനെ വന്നു? (Step-by-Step Formula)
+            </h3>
+            
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 bg-slate-900/80 p-4 rounded-xl border border-slate-700/70">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                    <span>1. ഒരു ട്യൂബിന്റെ കട്ടിംഗ് ചെരിവ് (Bevel Angle):</span>
+                    <span id="mathStep1" class="font-bold text-sky-400 num-font">(180° - 120°) ÷ 2 = 30.0°</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                    <span>2. കാൽക്കുലേറ്ററിലെ tan മൂല്യം (Multiplier):</span>
+                    <span id="mathStep2" class="font-bold text-amber-400 num-font">tan(30.0°) = 0.5774</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <span>3. മുറിക്കേണ്ട ടേപ്പർ അളവ് (Width × tan):</span>
+                    <span id="mathStep3" class="font-bold text-orange-400 num-font text-sm sm:text-base">80 mm × 0.5774 = 46.2 mm</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Message Box (Replaces alert) -->
+    <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        അളവ് ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു!
+    </div>
+
+    <script>
+        // DOM Elements
+        const tubeWidthInput = document.getElementById('tubeWidthInput');
+        const jointAngleInput = document.getElementById('jointAngleInput');
+        const angleSlider = document.getElementById('angleSlider');
+
+        const resTaperMm = document.getElementById('resTaperMm');
+        const resTaperCm = document.getElementById('resTaperCm');
+        const resBevelAngle = document.getElementById('resBevelAngle');
+        const resTanVal = document.getElementById('resTanVal');
+        const resHeelMm = document.getElementById('resHeelMm');
+        const resHeelAngle = document.getElementById('resHeelAngle');
+        const diagramBadge = document.getElementById('diagramBadge');
+
+        const mathStep1 = document.getElementById('mathStep1');
+        const mathStep2 = document.getElementById('mathStep2');
+        const mathStep3 = document.getElementById('mathStep3');
+        const drawingLayer = document.getElementById('drawingLayer');
+
+        // Preset buttons
+        const widthPresetBtns = document.querySelectorAll('.preset-w');
+        const anglePresetBtns = document.querySelectorAll('.preset-a');
+
+        // Main Calculation & UI Update Function
+        function calculateAndRender() {
+            let width = parseFloat(tubeWidthInput.value);
+            let jointAngle = parseFloat(jointAngleInput.value);
+
+            // Validation & Safe bounds
+            if (isNaN(width) || width <= 0) width = 80;
+            if (isNaN(jointAngle) || jointAngle < 10) jointAngle = 30;
+            if (jointAngle > 178) jointAngle = 178;
+
+            // Core Trigonometry Formula
+            // Bevel Angle = (180 - Joint Angle) / 2
+            const bevelDeg = (180 - jointAngle) / 2;
+            const bevelRad = bevelDeg * (Math.PI / 180);
+            const tanVal = Math.tan(bevelRad);
+            const taperMm = width * tanVal;
+            const taperCm = taperMm / 10;
+
+            // Bottom Heel Cut (for Gable Truss resting on flat tie beam: 90 - bevelDeg)
+            const heelDeg = 90 - bevelDeg;
+            const heelRad = heelDeg * (Math.PI / 180);
+            const heelMm = width * Math.tan(heelRad);
+
+            // Update Text Outputs
+            resTaperMm.textContent = taperMm.toFixed(1);
+            resTaperCm.textContent = `${taperCm.toFixed(2)} cm`;
+            resBevelAngle.textContent = `${bevelDeg.toFixed(1)}°`;
+            resTanVal.textContent = tanVal.toFixed(3);
+            resHeelMm.textContent = `${heelMm.toFixed(1)} mm`;
+            resHeelAngle.textContent = `(${heelDeg.toFixed(1)}°)`;
+            diagramBadge.textContent = `${jointAngle}° Joint | ${width}mm Tube`;
+
+            // Update Math Breakdown
+            mathStep1.textContent = `(180° - ${jointAngle}°) ÷ 2 = ${bevelDeg.toFixed(1)}°`;
+            mathStep2.textContent = `tan(${bevelDeg.toFixed(1)}°) = ${tanVal.toFixed(4)}`;
+            mathStep3.textContent = `${width} mm × ${tanVal.toFixed(4)} = ${taperMm.toFixed(1)} mm`;
+
+            // Update Preset Button Active States
+            updateActivePresets(width, jointAngle);
+
+            // Draw Dynamic SVG Diagram
+            drawDiagram(width, jointAngle, bevelDeg, taperMm);
+        }
+
+        // Highlight active preset buttons
+        function updateActivePresets(w, a) {
+            widthPresetBtns.forEach(btn => {
+                if (parseFloat(btn.dataset.val) === w) {
+                    btn.className = 'preset-w bg-orange-500 text-white py-2 rounded-lg text-xs font-bold num-font transition shadow-md shadow-orange-500/20';
+                } else {
+                    btn.className = 'preset-w bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition';
+                }
+            });
+
+            anglePresetBtns.forEach(btn => {
+                if (parseFloat(btn.dataset.val) === a) {
+                    btn.className = 'preset-a bg-orange-500 text-white py-2 rounded-lg text-xs font-bold num-font transition shadow-md shadow-orange-500/20';
+                } else {
+                    btn.className = 'preset-a bg-slate-700 hover:bg-slate-600 text-slate-200 py-2 rounded-lg text-xs font-bold num-font transition';
+                }
+            });
+        }
+
+        // Render Interactive Technical SVG Diagram
+        function drawDiagram(widthMm, jointDeg, bevelDeg, taperMm) {
+            // Fixed visual tube thickness in SVG pixels for clear readability
+            const visualW = 64; 
+            const apexX = 300;
+            const apexY = 55;
+            const tubeLen = 210;
+
+            // Half angle in radians
+            const halfAngleRad = (jointDeg / 2) * (Math.PI / 180);
+            const sinHalf = Math.sin(halfAngleRad);
+            const cosHalf = Math.cos(halfAngleRad);
+
+            // Calculate visual taper offset (capped slightly for extreme narrow angles so SVG stays clean)
+            let visualTaper = visualW * Math.tan((bevelDeg * Math.PI) / 180);
+            if (visualTaper > 140) visualTaper = 140;
+
+            // Inner apex point where bottom edges of both tubes meet
+            // Vertical drop from outer apex to inner apex = visualW / sin(halfAngle)
+            const innerApexY = apexY + (visualW / sinHalf);
+
+            // Left Tube Outer & Inner end points
+            const leftOuterEndX = apexX - tubeLen * sinHalf;
+            const leftOuterEndY = apexY + tubeLen * cosHalf;
+
+            const leftInnerEndX = leftOuterEndX + visualW * cosHalf;
+            const leftInnerEndY = leftOuterEndY + visualW * sinHalf;
+
+            // Right Tube Outer & Inner end points
+            const rightOuterEndX = apexX + tubeLen * sinHalf;
+            const rightOuterEndY = apexY + tubeLen * cosHalf;
+
+            const rightInnerEndX = rightOuterEndX - visualW * cosHalf;
+            const rightInnerEndY = rightOuterEndY + visualW * sinHalf;
+
+            // Square cut reference line on the Right Tube (to show the removed triangular taper piece)
+            // Move down along right outer edge by visualTaper
+            const sqCutOuterX = apexX + visualTaper * sinHalf;
+            const sqCutOuterY = apexY + visualTaper * cosHalf;
+
+            // Construct SVG Markup
+            let svgContent = `
+                <!-- Left Tube -->
+                <polygon points="${apexX},${apexY} ${leftOuterEndX},${leftOuterEndY} ${leftInnerEndX},${leftInnerEndY} ${apexX},${innerApexY}" 
+                         fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" />
+
+                <!-- Right Tube -->
+                <polygon points="${apexX},${apexY} ${rightOuterEndX},${rightOuterEndY} ${rightInnerEndX},${rightInnerEndY} ${apexX},${innerApexY}" 
+                         fill="#1e293b" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" />
+
+                <!-- Highlighted Taper Cut Waste Triangle on Right Tube (Dashed Ghost) -->
+                <polygon points="${apexX},${apexY} ${sqCutOuterX},${sqCutOuterY} ${apexX},${innerApexY}" 
+                         fill="rgba(249, 115, 22, 0.22)" stroke="#f97316" stroke-width="1.8" stroke-dasharray="5,4" />
+
+                <!-- Center Joint Seam Line -->
+                <line x1="${apexX}" y1="${apexY - 12}" x2="${apexX}" y2="${innerApexY + 15}" stroke="#f97316" stroke-width="2" stroke-dasharray="4,3" />
+
+                <!-- Taper Measurement Callout on Right Tube -->
+                <line x1="${apexX + 10 * cosHalf}" y1="${apexY - 10 * sinHalf}" 
+                      x2="${sqCutOuterX + 10 * cosHalf}" y2="${sqCutOuterY - 10 * sinHalf}" 
+                      stroke="#f97316" stroke-width="2.5" marker-start="url(#arrowOrange)" marker-end="url(#arrowOrange)" />
+                
+                <!-- Taper Label Pill -->
+                <g transform="translate(${(apexX + sqCutOuterX)/2 + 16}, ${(apexY + sqCutOuterY)/2 - 14})">
+                    <rect x="0" y="-13" width="128" height="22" rx="6" fill="#f97316" />
+                    <text x="64" y="2" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle" class="num-font">
+                        Taper: ${taperMm.toFixed(1)} mm
+                    </text>
+                </g>
+
+                <!-- Tube Width Dimension on Left Tube -->
+                <line x1="${leftOuterEndX + 25 * sinHalf}" y1="${leftOuterEndY - 25 * cosHalf}" 
+                      x2="${leftInnerEndX + 25 * sinHalf}" y2="${leftInnerEndY - 25 * cosHalf}" 
+                      stroke="#38bdf8" stroke-width="2" marker-start="url(#arrowSky)" marker-end="url(#arrowSky)" />
+                
+                <g transform="translate(${(leftOuterEndX + leftInnerEndX)/2 - 42}, ${(leftOuterEndY + leftInnerEndY)/2 - 22})">
+                    <rect x="-38" y="-12" width="76" height="20" rx="5" fill="#0284c7" />
+                    <text x="0" y="2" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" class="num-font">
+                        ${widthMm} mm
+                    </text>
+                </g>
+
+                <!-- Included Joint Angle Arc at Bottom Inner Apex -->
+                <path d="M ${apexX - 32 * sinHalf} ${innerApexY + 32 * cosHalf} A 32 32 0 0 0 ${apexX + 32 * sinHalf} ${innerApexY + 32 * cosHalf}" 
+                      fill="none" stroke="#10b981" stroke-width="2.5" />
+                <rect x="${apexX - 28}" y="${innerApexY + 38}" width="56" height="22" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1" />
+                <text x="${apexX}" y="${innerApexY + 53}" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle" class="num-font">
+                    ${jointDeg}°
+                </text>
+            `;
+
+            drawingLayer.innerHTML = svgContent;
+        }
+
+        // Event Listeners
+        tubeWidthInput.addEventListener('input', calculateAndRender);
+        
+        jointAngleInput.addEventListener('input', () => {
+            angleSlider.value = jointAngleInput.value;
+            calculateAndRender();
+        });
+
+        angleSlider.addEventListener('input', () => {
+            jointAngleInput.value = angleSlider.value;
+            calculateAndRender();
+        });
+
+        widthPresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tubeWidthInput.value = btn.dataset.val;
+                calculateAndRender();
+            });
+        });
+
+        anglePresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                jointAngleInput.value = btn.dataset.val;
+                angleSlider.value = btn.dataset.val;
+                calculateAndRender();
+            });
+        });
+
+        // Reset function
+        function resetDefaults() {
+            tubeWidthInput.value = 80;
+            jointAngleInput.value = 120;
+            angleSlider.value = 120;
+            calculateAndRender();
+        }
+
+        // Copy result to clipboard using fallback-safe execCommand
+        function copyResult() {
+            const w = tubeWidthInput.value;
+            const a = jointAngleInput.value;
+            const t = resTaperMm.textContent;
+            const b = resBevelAngle.textContent;
+            const textToCopy = `ട്രസ്സ് കട്ടിംഗ് അളവ്:\nട്യൂബ് വീതി: ${w} mm\nജോയിന്റ് കോൺ: ${a}°\nമുറിക്കേണ്ട ടേപ്പർ: ${t} mm (Bevel: ${b})`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            // Show toast
+            const toast = document.getElementById('toastMsg');
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // Initialize on load
+        window.onload = calculateAndRender;
+    </script>
+</body>
+</html>
